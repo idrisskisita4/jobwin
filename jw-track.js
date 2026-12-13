@@ -20,6 +20,8 @@
   var gaLoaded = false; // Google Analytics chargé
   var gaQueue = []; // événements GA4 en attente du consentement
   var fromStripe = false; // retour de la page de paiement Stripe (pour ne pas créditer Stripe comme source de la visite)
+  // Mesure seulement sur le vrai site : les versions de test Netlify (*.netlify.app) n'envoient rien à Google ni à Meta
+  var LIVE = /(^|\.)jobwin\.fr$/i.test(location.hostname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function sget(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
@@ -49,7 +51,7 @@
 
   /* ---------- Google Analytics (mesure d'audience) ---------- */
   function loadGA() {
-    if (gaLoaded) return; gaLoaded = true;
+    if (gaLoaded || !LIVE) return; gaLoaded = true;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
@@ -104,7 +106,7 @@
 
   /* ---------- Pixel ---------- */
   function loadPixel() {
-    if (loaded) return; loaded = true;
+    if (loaded || !LIVE) return; loaded = true;
     /* Code officiel Meta (sans la balise <noscript>, qui contournerait le consentement) */
     !function (f, b, e, v, n, t, s) {
       if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) };
@@ -284,7 +286,7 @@
       var u = new URL(location.href);
       var sid = u.searchParams.get('session_id');
       if (sid && /^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(sid)) {
-        sset('jw_pending_purchase', sid);
+        if (!/^cs_test_/.test(sid)) sset('jw_pending_purchase', sid); // paiement de test : jamais compté
         fromStripe = true;
         u.searchParams.delete('session_id'); u.searchParams.delete('checkout');
         history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + u.hash); // URL propre avant tout envoi
@@ -298,6 +300,24 @@
     css(); var t = document.createElement('div'); t.id = 'jw-toast'; t.textContent = msg;
     (document.body || document.documentElement).appendChild(t);
     setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 9000);
+  }
+
+  /* Identifiant de transaction GA4 : empreinte SHA-256 (non réversible) de la session Stripe.
+     Le même achat donne toujours le même identifiant, ce qui permet aussi à GA4 d'écarter un doublon. */
+  function txId(sid) {
+    function fallback() { // si l'API de hachage du navigateur manque : empreinte simple, toujours sans l'identifiant Stripe
+      var a = 0x811c9dc5, b = 0x9747b28c;
+      for (var i = 0; i < sid.length; i++) { var c = sid.charCodeAt(i); a = Math.imul(a ^ c, 0x01000193) >>> 0; b = Math.imul(b ^ c, 0x5bd1e995) >>> 0; }
+      return Promise.resolve('jw-' + ('0000000' + a.toString(16)).slice(-8) + ('0000000' + b.toString(16)).slice(-8));
+    }
+    try {
+      if (!window.crypto || !window.crypto.subtle || !window.TextEncoder) return fallback();
+      return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode('jobwin:' + sid)).then(function (buf) {
+        var x = new Uint8Array(buf), h = '';
+        for (var i = 0; i < 12; i++) h += ('0' + x[i].toString(16)).slice(-2);
+        return 'jw-' + h;
+      }, fallback);
+    } catch (e) { return fallback(); }
   }
 
   var checking = false;
@@ -321,10 +341,12 @@
         }
         if (ga && !store('jw_ga_purchase_' + sid)) {
           store('jw_ga_purchase_' + sid, '1');
-          // transaction_id unique (id de la session Stripe) + montant réellement payé, confirmé par Stripe côté serveur
-          var name = j.pack ? String(j.pack) : 'Inconnu';
-          gaEvent('purchase', { transaction_id: sid.slice(0, 100), value: j.value, currency: 'EUR',
-            items: [{ item_id: 'pack_' + name.toLowerCase(), item_name: 'Pack ' + name, price: j.value, quantity: 1 }] });
+          // transaction_id unique et non sensible (empreinte) + montant réellement payé, confirmé par Stripe côté serveur
+          var name = j.pack ? String(j.pack) : 'Inconnu', value = j.value;
+          txId(sid).then(function (tid) {
+            gaEvent('purchase', { transaction_id: tid, value: value, currency: 'EUR',
+              items: [{ item_id: 'pack_' + name.toLowerCase(), item_name: 'Pack ' + name, price: value, quantity: 1 }] });
+          });
         }
         sset('jw_pending_purchase', null);
       })
