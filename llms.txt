@@ -2,7 +2,7 @@
 
 > Jobwin (jobwin.fr) est un simulateur d'entretien d'embauche vocal, 100 % en français. Un recruteur IA pose des questions tirées du CV du candidat, le relance à l'oral comme un vrai recruteur, puis donne un score de préparation et les 3 points qui pourraient le pénaliser, avec quoi faire à la place.
 
-- Pré-entretien gratuit : 3 questions tirées du CV, à voix haute, et le score de préparation à la fin. Sans compte ni carte bancaire, un par personne.
+- Pré-entretien gratuit : 3 questions tirées du CV, à voix haute, pour un poste en CDI/CDD, en alternance ou en stage, et le score de préparation à la fin. Sans compte ni carte bancaire, un par personne.
 - Packs en paiement unique, sans abonnement, valables 12 mois : Découverte 9,90 € (3 entretiens complets), Essentiel 19,90 € (8), Intensif 34,90 € (20).
 - Entretien 100 % vocal : on répond au micro, sans webcam. Fonctionne sur mobile et sur ordinateur, dans le navigateur, sans installation ni compte.
 - Entretien complet : CV et annonce du poste visé ; choix du type d'entreprise (grand groupe, PME, startup, administration), du contrat (CDI, stage, alternance) et du niveau ; 6 recruteurs IA aux styles différents.
@@ -13,6 +13,7 @@
 
 - [Accueil](https://jobwin.fr/): présentation, tarifs et questions fréquentes
 - [Lancer le Pré-entretien gratuit](https://jobwin.fr/app.html)
+- [Simulation d'entretien d'alternance gratuite](https://jobwin.fr/simulation-entretien-alternance.html): ce que vérifie le recruteur, 10 questions classiques avec exemples de réponses, et le pré-entretien vocal en mode alternance
 - [Simulateur d'entretien d'embauche en français : comment bien choisir](https://jobwin.fr/blog/simulateur-entretien-embauche-francais.html): les 5 critères à vérifier et ce que propose Jobwin
 - [Simulateur IA ou coach : lequel choisir ?](https://jobwin.fr/blog/simulateur-entretien-ia-vs-coach.html): comparatif honnête
 
