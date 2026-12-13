@@ -117,7 +117,18 @@
     @media(max-width:900px){.art-layout{grid-template-columns:1fr;}.sidebar{position:static;}}
     .art-layout>*{min-width:0;}
     @media(max-width:640px){nav,.art-hero,.art-layout,footer{padding-left:1.25rem;padding-right:1.25rem;}.nav-links{gap:1rem;}.nav-links a:not(.nav-cta){display:none;}}
-  </style>
+  /* Liens dans le texte et bloc « À lire aussi » */
+.art-content p a,.art-content li a{color:var(--blue);text-decoration:underline;text-underline-offset:3px;}
+.art-content p a:hover,.art-content li a:hover{color:#1d4ed8;}
+.art-related{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.4rem 1.6rem .6rem;margin-top:2rem;}
+.art-related-tag{font-family:'Syne',sans-serif;font-size:.62rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:.35rem;}
+.art-related ul{list-style:none;margin:0;padding:0;}
+.art-related li{margin:0;border-top:1px solid var(--border);}
+.art-related li:first-child{border-top:0;}
+.art-related li a{display:block;padding:.8rem 0;color:var(--navy);text-decoration:none;font-weight:500;font-size:.95rem;line-height:1.4;}
+.art-related li a:hover{color:var(--blue);}
+.art-related li a span{display:block;color:var(--muted);font-size:.82rem;font-weight:400;margin-top:.2rem;}
+</style>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -214,6 +225,8 @@
       <p>"Mon parcours en [ancien secteur] m'a appris [compétence transférable], directement applicable ici parce que [lien concret]. La reconversion n'est pas un handicap dans ce cas — c'est un avantage : j'apporte un regard différent de candidats issus du même vivier."</p>
     </div>
 
+    <p>Le ton de la réponse dépend aussi de l'entreprise : <a href="/blog/entretien-startup-vs-grand-groupe.html">en startup et en grand groupe, les codes d'entretien ne sont pas les mêmes</a>.</p>
+
     <h2 id="erreurs">Les 3 erreurs qui coulent la réponse</h2>
 
     <div class="warning">
@@ -231,7 +244,7 @@
     <ul>
       <li>Enregistrez-vous et réécoutez. Vous repèrerez les hésitations, les phrases trop longues, les formulations floues.</li>
       <li>Variez les contextes d'entraînement : face miroir, en marchant, assis comme en entretien.</li>
-      <li>Utilisez un simulateur d'entretien qui vous place dans les conditions réelles et vous donne un feedback structuré sur la qualité de votre réponse.</li>
+      <li>Utilisez un simulateur d'entretien qui vous place dans les conditions réelles et vous donne un feedback structuré sur la qualité de votre réponse. Pour le choisir : <a href="/blog/simulateur-entretien-embauche-francais.html">les 5 critères d'un bon simulateur d'entretien en français</a>.</li>
     </ul>
 
     <div class="art-cta">
@@ -239,6 +252,15 @@
       <p>JOBWIN vous fait répondre à voix haute, face à un recruteur IA qui part de votre CV et vous relance. Pré-entretien gratuit : 3 questions et votre score de préparation, sans compte ni carte bancaire.</p>
       <a href="/app.html#gratuit">Faire le Pré-entretien gratuit</a>
     </div>
+
+    <aside class="art-related" aria-label="À lire aussi">
+      <p class="art-related-tag">À lire aussi</p>
+      <ul>
+        <li><a href="/blog/simulateur-entretien-embauche-francais.html">Simulateur d'entretien d'embauche en français : comment bien choisir<span>S'entraîner à voix haute : les 5 critères qui comptent vraiment.</span></a></li>
+        <li><a href="/blog/entretien-startup-vs-grand-groupe.html">Startup ou grand groupe : les codes d'entretien sont différents<span>Ce que chaque entreprise attend, les questions typiques et le bon vocabulaire.</span></a></li>
+        <li><a href="/blog/simulateur-entretien-ia-vs-coach.html">Simulateur IA ou coach : lequel choisir ?<span>Budget, disponibilité, efficacité : le comparatif honnête pour bien vous préparer.</span></a></li>
+      </ul>
+    </aside>
 
   </article>
 

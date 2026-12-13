@@ -122,7 +122,18 @@
     @media(max-width:640px){nav,.art-hero,.art-layout,footer{padding-left:1.25rem;padding-right:1.25rem;}.nav-links{gap:1rem;}.nav-links a:not(.nav-cta){display:none;}.cmp-table{display:block;overflow-x:auto;max-width:100%;}}
       .art-hero-demo{max-width:704px;height:auto;}.art-hero-demo img{height:auto;aspect-ratio:16/9;}
     .art-content p a{color:var(--blue);text-underline-offset:2px;}
-  </style>
+  /* Liens dans le texte et bloc « À lire aussi » */
+.art-content p a,.art-content li a{color:var(--blue);text-decoration:underline;text-underline-offset:3px;}
+.art-content p a:hover,.art-content li a:hover{color:#1d4ed8;}
+.art-related{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.4rem 1.6rem .6rem;margin-top:2rem;}
+.art-related-tag{font-family:'Syne',sans-serif;font-size:.62rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:.35rem;}
+.art-related ul{list-style:none;margin:0;padding:0;}
+.art-related li{margin:0;border-top:1px solid var(--border);}
+.art-related li:first-child{border-top:0;}
+.art-related li a{display:block;padding:.8rem 0;color:var(--navy);text-decoration:none;font-weight:500;font-size:.95rem;line-height:1.4;}
+.art-related li a:hover{color:var(--blue);}
+.art-related li a span{display:block;color:var(--muted);font-size:.82rem;font-weight:400;margin-top:.2rem;}
+</style>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -168,10 +179,10 @@
     <h2 id="criteres">Les 5 critères qui comptent vraiment</h2>
 
     <h3>1. Il vous fait parler à voix haute</h3>
-    <p>Dans votre tête, la réponse est claire. À l'oral, elle part dans tous les sens. Un simulateur utile vous fait répondre avec votre voix, sans support, comme le jour J. Lire des listes de questions aide à réviser, pas à s'entraîner.</p>
+    <p>Dans votre tête, la réponse est claire. À l'oral, elle part dans tous les sens. Un simulateur utile vous fait répondre avec votre voix, sans support, comme le jour J. Lire des listes de questions aide à réviser, pas à s'entraîner. Essayez avec <a href="/blog/comment-repondre-pourquoi-vous-entretien.html">votre réponse à « Pourquoi vous ? »</a> : elle sonne souvent très différemment une fois dite à voix haute.</p>
 
     <h3>2. Il part de votre CV et du poste visé</h3>
-    <p>Les recruteurs vous interrogent sur votre parcours : un trou de 8 mois, une reconversion, un poste resté court. Un bon simulateur lit votre CV et vous pose ces questions-là, pas une liste générique.</p>
+    <p>Les recruteurs vous interrogent sur votre parcours : un trou de 8 mois, une reconversion, un poste resté court. Un bon simulateur lit votre CV et vous pose ces questions-là, pas une liste générique. Le type d'entreprise compte aussi : <a href="/blog/entretien-startup-vs-grand-groupe.html">une startup et un grand groupe n'attendent pas les mêmes réponses</a>.</p>
 
     <h3>3. Il vous relance</h3>
     <p>En entretien, ce n'est pas la première question qui déstabilise, c'est la suivante : « Concrètement ? », « Un exemple précis ? ». Vérifiez que le simulateur rebondit sur ce que vous dites, au lieu de passer à la question suivante.</p>
@@ -251,6 +262,15 @@
       <p>3 questions tirées de votre CV, à voix haute, face à un recruteur IA. Sans inscription.</p>
       <a href="/app.html#gratuit">Commencer gratuitement</a>
     </div>
+
+    <aside class="art-related" aria-label="À lire aussi">
+      <p class="art-related-tag">À lire aussi</p>
+      <ul>
+        <li><a href="/blog/comment-repondre-pourquoi-vous-entretien.html">Comment répondre à « Pourquoi vous ? » sans paraître arrogant<span>La structure en 3 temps et des exemples de réponses par profil.</span></a></li>
+        <li><a href="/blog/entretien-startup-vs-grand-groupe.html">Startup ou grand groupe : les codes d'entretien sont différents<span>Ce que chaque entreprise attend, les questions typiques et le bon vocabulaire.</span></a></li>
+        <li><a href="/blog/simulateur-entretien-ia-vs-coach.html">Simulateur IA ou coach : lequel choisir ?<span>Budget, disponibilité, efficacité : le comparatif honnête pour bien vous préparer.</span></a></li>
+      </ul>
+    </aside>
 
   </article>
 

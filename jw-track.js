@@ -5,7 +5,10 @@
    - Aucune donnée personnelle (CV, réponses, email, nom) n'est transmise : seulement le type d'événement,
      le pack et le montant.
    - Purchase n'est envoyé qu'après vérification serveur auprès de Stripe (paiement réellement payé),
-     une seule fois par session de paiement. */
+     une seule fois par session de paiement.
+   - Google Analytics 4 (seulement avec l'accord « Mesure d'audience ») reçoit 4 étapes du parcours :
+     free_trial_started, free_trial_completed, begin_checkout, purchase. Le Pixel Meta garde ses propres
+     événements et son propre accord (« Mesure des publicités ») : rien ne change pour lui. */
 (function () {
   'use strict';
   var PIXEL_ID = '1899463654700183';
@@ -15,6 +18,8 @@
   var queue = []; // événements en attente du consentement
   var loaded = false; // Pixel Meta chargé
   var gaLoaded = false; // Google Analytics chargé
+  var gaQueue = []; // événements GA4 en attente du consentement
+  var fromStripe = false; // retour de la page de paiement Stripe (pour ne pas créditer Stripe comme source de la visite)
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function sget(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
@@ -48,10 +53,53 @@
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
-    window.gtag('config', GA_ID, { cookie_expires: 60 * 60 * 24 * 395 }); // 13 mois au plus
+    var cfg = { cookie_expires: 60 * 60 * 24 * 395 }; // 13 mois au plus
+    // Retour de Stripe après paiement : la visite garde sa source d'origine (ex. chatgpt.com) au lieu de « stripe.com ».
+    // (Google : n'importe quelle valeur de ignore_referrer ignore la provenance, donc on ne l'ajoute que dans ce cas.)
+    if (fromStripe || /(^|\.)stripe\.com$/i.test(refHost())) cfg.ignore_referrer = 'true';
+    window.gtag('config', GA_ID, cfg);
     var s = document.createElement('script'); s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
     document.head.appendChild(s);
+    var q = gaQueue; gaQueue = [];
+    q.forEach(function (a) { window.gtag('event', a[0], a[1]); });
+  }
+  function refHost() { try { return document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) { return ''; } }
+
+  /* Événement GA4 : envoyé seulement avec l'accord « Mesure d'audience ». Ne contient jamais d'email, de CV,
+     de réponse d'entretien ni d'enregistrement vocal : seulement l'étape, le pack et le montant. */
+  function gaEvent(name, params) {
+    var c = readConsent();
+    if (c && c.stats === false) return; // refusé : rien n'est envoyé
+    if (c && c.stats === true && gaLoaded) window.gtag('event', name, params || {});
+    else gaQueue.push([name, params || {}]); // en attente du choix (oublié si refus)
+  }
+
+  /* Provenance de la visite (ex. ?utm_source=chatgpt.com) tant que le choix cookies n'est pas fait :
+     on la reporte sur les liens internes, pour que Google Analytics la retrouve sur la page où l'accord sera donné.
+     Rien n'est enregistré sur l'appareil et rien n'est envoyé. */
+  function carryUtm() {
+    var keep = [];
+    try {
+      var q = new URLSearchParams(location.search);
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach(function (k) {
+        var v = q.get(k); if (v) keep.push([k, v.slice(0, 100)]);
+      });
+    } catch (e) { return; }
+    if (!keep.length) return;
+    var links = document.querySelectorAll('a[href]');
+    for (var i = 0; i < links.length; i++) {
+      try {
+        var raw = links[i].getAttribute('href');
+        if (!raw || raw.charAt(0) === '#' || /^(mailto|tel|javascript):/i.test(raw)) continue;
+        var u = new URL(raw, location.href);
+        if (u.origin !== location.origin) continue; // liens externes (Stripe…) : inchangés
+        if (u.pathname === location.pathname) continue; // même page
+        if (u.searchParams.has('utm_source')) continue;
+        keep.forEach(function (kv) { u.searchParams.set(kv[0], kv[1]); });
+        links[i].setAttribute('href', u.pathname + u.search + u.hash);
+      } catch (e) {}
+    }
   }
 
   /* ---------- Pixel ---------- */
@@ -78,6 +126,9 @@
 
   /* API publique : jwTrack('Lead', {...}) / jwTrack('X', {...}, {eventID}, true) pour un événement personnalisé */
   window.jwTrack = function (name, params, opts, custom) {
+    // GA4 (accord « Mesure d'audience ») : début et fin du Pré-entretien gratuit, sans aucun contenu
+    if (name === 'PreEntretienCommence') gaEvent('free_trial_started');
+    else if (name === 'Lead' && params && params.content_category === 'essai_gratuit') gaEvent('free_trial_completed');
     var c = readConsent();
     if (c && c.ads === false) return; // refusé : on n'envoie rien
     var kind = custom ? 'trackCustom' : 'track';
@@ -184,9 +235,10 @@
   function decide(ads, stats) {
     store(KEY, JSON.stringify({ ads: !!ads, stats: !!stats, t: Date.now() }));
     var b = document.getElementById('jw-cc'); if (b) b.remove();
-    if (stats) loadGA();
-    if (ads) { loadPixel(); checkPurchase(); }
+    if (stats) loadGA(); else gaQueue = [];
+    if (ads) loadPixel();
     else { queue = []; }
+    if (ads || stats) checkPurchase();
     if (!ads || !stats) clearCookies();
   }
 
@@ -208,12 +260,14 @@
   function essentielPrice() { return Date.now() < new Date('2026-10-16T00:00:00+02:00').getTime() ? 14.90 : 19.90; }
   function trackCheckout(src) {
     var m = String(src || '').match(/buy\.stripe\.com\/([A-Za-z0-9]+)/); if (!m) return;
-    var promo = window.JW_PROMO && window.JW_PROMO.packs && window.JW_PROMO.packs[m[1]]; // liens promo de /jw-promo.js
-    var p = PACKS[m[1]] || (promo ? { name: promo.n, value: promo.value } : { name: 'Inconnu', value: null });
+    var p = PACKS[m[1]] || { name: 'Inconnu', value: null };
     var value = p.value != null ? p.value : (p.name === 'Essentiel' ? essentielPrice() : null);
     var params = { content_name: 'Pack ' + p.name, currency: 'EUR' };
     if (value) params.value = value;
     window.jwTrack('InitiateCheckout', params);
+    var g = { currency: 'EUR', items: [{ item_id: 'pack_' + p.name.toLowerCase(), item_name: 'Pack ' + p.name, quantity: 1 }] };
+    if (value) { g.value = value; g.items[0].price = value; }
+    gaEvent('begin_checkout', g);
   }
   // Appelée par jw-checkout.js quand le client confirme et part vers Stripe
   window.jwTrackCheckout = trackCheckout;
@@ -231,6 +285,7 @@
       var sid = u.searchParams.get('session_id');
       if (sid && /^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(sid)) {
         sset('jw_pending_purchase', sid);
+        fromStripe = true;
         u.searchParams.delete('session_id'); u.searchParams.delete('checkout');
         history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + u.hash); // URL propre avant tout envoi
         return true;
@@ -245,22 +300,35 @@
     setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 9000);
   }
 
+  var checking = false;
   function checkPurchase() {
-    var sid = sget('jw_pending_purchase'); if (!sid) return;
-    var cc = readConsent(); if (!cc || cc.ads !== true) return; // sera traité si l'utilisateur accepte
-    if (store('jw_purchase_' + sid)) { sset('jw_pending_purchase', null); return; } // déjà envoyé
+    var sid = sget('jw_pending_purchase'); if (!sid || checking) return;
+    var cc = readConsent(); if (!cc) return; // sera traité après le choix cookies
+    var meta = cc.ads === true && !store('jw_purchase_' + sid);     // Pixel Meta : accord « publicités »
+    var ga = cc.stats === true && !store('jw_ga_purchase_' + sid);  // GA4 : accord « mesure d'audience »
+    if (!meta && !ga) { if (cc.ads === true || cc.stats === true) sset('jw_pending_purchase', null); return; } // déjà envoyé
+    checking = true;
     fetch('/.netlify/functions/verify-checkout?session_id=' + encodeURIComponent(sid))
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
+        checking = false;
         if (!j || j.paid !== true || typeof j.value !== 'number') return; // non confirmé : rien n'est envoyé
-        if (store('jw_purchase_' + sid)) return;
-        store('jw_purchase_' + sid, '1');
+        if (meta && !store('jw_purchase_' + sid)) {
+          store('jw_purchase_' + sid, '1');
+          // eventID = id de session : Meta dédoublonne aussi de son côté
+          var pp = { value: j.value, currency: 'EUR' }; if (j.pack) pp.content_name = 'Pack ' + j.pack;
+          window.jwTrack('Purchase', pp, { eventID: sid });
+        }
+        if (ga && !store('jw_ga_purchase_' + sid)) {
+          store('jw_ga_purchase_' + sid, '1');
+          // transaction_id unique (id de la session Stripe) + montant réellement payé, confirmé par Stripe côté serveur
+          var name = j.pack ? String(j.pack) : 'Inconnu';
+          gaEvent('purchase', { transaction_id: sid.slice(0, 100), value: j.value, currency: 'EUR',
+            items: [{ item_id: 'pack_' + name.toLowerCase(), item_name: 'Pack ' + name, price: j.value, quantity: 1 }] });
+        }
         sset('jw_pending_purchase', null);
-        // eventID = id de session : Meta dédoublonne aussi de son côté
-        var pp = { value: j.value, currency: 'EUR' }; if (j.pack) pp.content_name = 'Pack ' + j.pack;
-        window.jwTrack('Purchase', pp, { eventID: sid });
       })
-      .catch(function () {});
+      .catch(function () { checking = false; });
   }
 
   /* ---------- Démarrage ---------- */
@@ -269,8 +337,8 @@
     if (fromStripe) toast('Paiement reçu, merci ! Ton code d’accès arrive par email dans quelques minutes (pense à vérifier tes spams).');
     try { localStorage.removeItem('jw_consent_v1'); } catch (e) {} // ancien format (pubs seules) : on redemande
     var c = readConsent();
-    if (c === null) showBanner();
-    else { if (c.stats) loadGA(); if (c.ads) { loadPixel(); checkPurchase(); } }
+    if (c === null) { showBanner(); carryUtm(); }
+    else { if (c.stats) loadGA(); if (c.ads) loadPixel(); if (c.ads || c.stats) checkPurchase(); }
     showInApp();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
