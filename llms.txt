@@ -14,6 +14,7 @@
 - [Accueil](https://jobwin.fr/): présentation, tarifs et questions fréquentes
 - [Lancer le Pré-entretien gratuit](https://jobwin.fr/app.html)
 - [Simulation d'entretien d'alternance gratuite](https://jobwin.fr/simulation-entretien-alternance.html): ce que vérifie le recruteur, 10 questions classiques avec exemples de réponses, et le pré-entretien vocal en mode alternance
+- [Simulation d'entretien personnalisée selon le CV et l'offre d'emploi](https://jobwin.fr/simulation-entretien-personnalisee.html): questions génériques ou personnalisées sur 3 exemples fictifs, relances du recruteur, débrief de l'oral, captures de l'application, et ce qui est gratuit ou inclus dans les packs
 - [Simulateur d'entretien d'embauche en français : comment bien choisir](https://jobwin.fr/blog/simulateur-entretien-embauche-francais.html): les 5 critères à vérifier et ce que propose Jobwin
 - [Simulateur IA ou coach : lequel choisir ?](https://jobwin.fr/blog/simulateur-entretien-ia-vs-coach.html): comparatif honnête
 
