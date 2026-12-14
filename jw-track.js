@@ -8,7 +8,12 @@
      une seule fois par session de paiement.
    - Google Analytics 4 (seulement avec l'accord « Mesure d'audience ») reçoit 4 étapes du parcours :
      free_trial_started, free_trial_completed, begin_checkout, purchase. Le Pixel Meta garde ses propres
-     événements et son propre accord (« Mesure des publicités ») : rien ne change pour lui. */
+     événements et son propre accord (« Mesure des publicités ») : rien ne change pour lui.
+   - Même mesure sur les pages de contenu (blog, guides), chargée avec data-page="contenu" : seule différence,
+     pas d'avertissement « micro bloqué », qui s'affiche sur le simulateur.
+   - Provenance conservée de page en page tant que le choix cookies n'est pas fait : les utm, ou à défaut le site
+     d'origine (ex. https://www.google.com, jamais la page ni la recherche) dans le paramètre jw_ref. Rien n'est
+     enregistré sur l'appareil ni envoyé avant l'accord ; une fois le choix fait, les liens redeviennent normaux. */
 (function () {
   'use strict';
   var PIXEL_ID = '1899463654700183';
@@ -20,6 +25,11 @@
   var gaLoaded = false; // Google Analytics chargé
   var gaQueue = []; // événements GA4 en attente du consentement
   var fromStripe = false; // retour de la page de paiement Stripe (pour ne pas créditer Stripe comme source de la visite)
+  var carriedRef = null; // site d'origine reçu d'une page précédente du site (paramètre jw_ref), ex. https://www.google.com
+  var carried = []; // liens internes complétés avant le choix cookies, remis à l'identique une fois le choix fait
+  var REF_RE = /^[a-z][a-z0-9+.-]{1,20}:\/\/[a-z0-9.-]{1,100}$/i; // une origine seulement : protocole + domaine
+  // Pages de contenu (blog, guides) : même mesure, sans l'avertissement « micro bloqué » (affiché sur le simulateur)
+  var CONTENT = !!(document.currentScript && document.currentScript.getAttribute('data-page') === 'contenu');
   // Mesure seulement sur le vrai site : les versions de test Netlify (*.netlify.app) n'envoient rien à Google ni à Meta
   var LIVE = /(^|\.)jobwin\.fr$/i.test(location.hostname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 
@@ -59,6 +69,9 @@
     // Retour de Stripe après paiement : la visite garde sa source d'origine (ex. chatgpt.com) au lieu de « stripe.com ».
     // (Google : n'importe quelle valeur de ignore_referrer ignore la provenance, donc on ne l'ajoute que dans ce cas.)
     if (fromStripe || /(^|\.)stripe\.com$/i.test(refHost())) cfg.ignore_referrer = 'true';
+    // Arrivée d'un autre site (ex. Google) sur une page précédente, avant l'accord : on transmet ce site d'origine
+    // (jamais la page ni la recherche), sinon Google Analytics compterait une visite directe.
+    else if (carriedRef && !externalRef()) cfg.page_referrer = carriedRef + '/';
     window.gtag('config', GA_ID, cfg);
     var s = document.createElement('script'); s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
@@ -67,6 +80,33 @@
     q.forEach(function (a) { window.gtag('event', a[0], a[1]); });
   }
   function refHost() { try { return document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) { return ''; } }
+
+  /* Site externe d'où vient la page actuelle (origine seulement), ou null pour une navigation interne */
+  function externalRef() {
+    try {
+      if (!document.referrer) return null;
+      var r = new URL(document.referrer), h = (r.hostname || '').toLowerCase();
+      if (!h || h === location.hostname.toLowerCase() || /(^|\.)jobwin\.fr$/.test(h)) return null;
+      var o = (r.protocol + '//' + h).toLowerCase();
+      return REF_RE.test(o) ? o : null;
+    } catch (e) { return null; }
+  }
+  /* Provenance à reporter : celle reçue d'une page précédente, sinon le site externe d'où l'on arrive (Stripe exclu) */
+  function visitRef() {
+    if (carriedRef) return carriedRef;
+    var o = externalRef();
+    return o && !/(^|\.)stripe\.com$/.test(o.replace(/^[^:]+:\/\//, '')) ? o : null;
+  }
+  /* Lit puis retire le paramètre jw_ref de l'adresse, avant tout envoi */
+  function readCarriedRef() {
+    try {
+      var u = new URL(location.href), v = u.searchParams.get('jw_ref');
+      if (v === null) return;
+      if (REF_RE.test(v)) carriedRef = v.toLowerCase();
+      u.searchParams.delete('jw_ref');
+      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    } catch (e) {}
+  }
 
   /* Événement GA4 : envoyé seulement avec l'accord « Mesure d'audience ». Ne contient jamais d'email, de CV,
      de réponse d'entretien ni d'enregistrement vocal : seulement l'étape, le pack et le montant. */
@@ -88,6 +128,9 @@
         var v = q.get(k); if (v) keep.push([k, v.slice(0, 100)]);
       });
     } catch (e) { return; }
+    // Sans utm (qui priment pour Google Analytics), on reporte le site d'origine, ex. https://www.google.com
+    var ref = keep.length ? null : visitRef();
+    if (ref) keep.push(['jw_ref', ref]);
     if (!keep.length) return;
     var links = document.querySelectorAll('a[href]');
     for (var i = 0; i < links.length; i++) {
@@ -97,11 +140,17 @@
         var u = new URL(raw, location.href);
         if (u.origin !== location.origin) continue; // liens externes (Stripe…) : inchangés
         if (u.pathname === location.pathname) continue; // même page
-        if (u.searchParams.has('utm_source')) continue;
+        if (u.searchParams.has('utm_source') || u.searchParams.has('jw_ref')) continue;
         keep.forEach(function (kv) { u.searchParams.set(kv[0], kv[1]); });
+        carried.push([links[i], raw]);
         links[i].setAttribute('href', u.pathname + u.search + u.hash);
       } catch (e) {}
     }
+  }
+  /* Choix fait : les liens reprennent leur adresse d'origine, la suite de la visite n'a plus besoin de la provenance */
+  function uncarry() {
+    carried.forEach(function (x) { try { x[0].setAttribute('href', x[1]); } catch (e) {} });
+    carried = [];
   }
 
   /* ---------- Pixel ---------- */
@@ -236,6 +285,7 @@
 
   function decide(ads, stats) {
     store(KEY, JSON.stringify({ ads: !!ads, stats: !!stats, t: Date.now() }));
+    uncarry();
     var b = document.getElementById('jw-cc'); if (b) b.remove();
     if (stats) loadGA(); else gaQueue = [];
     if (ads) loadPixel();
@@ -355,13 +405,14 @@
 
   /* ---------- Démarrage ---------- */
   function start() {
+    readCarriedRef();
     var fromStripe = capturePurchaseParam();
     if (fromStripe) toast('Paiement reçu, merci ! Ton code d’accès arrive par email dans quelques minutes (pense à vérifier tes spams).');
     try { localStorage.removeItem('jw_consent_v1'); } catch (e) {} // ancien format (pubs seules) : on redemande
     var c = readConsent();
     if (c === null) { showBanner(); carryUtm(); }
     else { if (c.stats) loadGA(); if (c.ads) loadPixel(); if (c.ads || c.stats) checkPurchase(); }
-    showInApp();
+    if (!CONTENT) showInApp();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
