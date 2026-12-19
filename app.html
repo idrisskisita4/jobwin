@@ -7,6 +7,7 @@
 <meta name="description" content="Lance ton Pré-entretien gratuit : un recruteur IA te pose 3 questions tirées de ton CV, à voix haute, puis te donne ton score de préparation. Sans compte.">
 <link rel="canonical" href="https://jobwin.fr/app.html">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="/jw-usage.js"></script>
 <script>if(typeof pdfjsLib!=='undefined') pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2154,6 +2155,7 @@ function launchInterview() {
     if(!pk){ goTo('code'); return; }
     if(pk.interviewsRemaining <= 0){ alert('Tu n\'as plus d\'entretiens disponibles dans ton pack.\nAchète un nouveau pack sur jobwin.fr'); return; } }
   S.mode = 'complet';
+  try { if(window.jwUsage) window.jwUsage.start('complet'); } catch(e){}
   { const act=document.querySelector('.rec-card.active'); const k=act?act.id.replace('rc-',''):'antoine'; S.recruiter = RECRUITERS[k] || RECRUITERS.antoine; }
   S.config.poste=S.config.aleatoire?rndJob():poste;
   // Injecte le type de contrat dans le poste pour activer les consignes alternance/stage du recruteur
@@ -3570,6 +3572,7 @@ async function showResults() {
   goTo('results');
   if(S.mode === 'express'){ await crashShowResults(); return; }
   if(S.mode === 'complet') decrementInterview();
+  if(S.mode === 'complet'){ try { if(window.jwUsage) window.jwUsage.finish('termine'); } catch(e){} }
 
   const _okIdx=S.itv.scores.map((_,i)=>i).filter(i=>S.itv.criteria[i] && !S.itv.criteria[i].pending);
   const scores=_okIdx.length>0?_okIdx.map(i=>S.itv.scores[i]):S.itv.scores;
@@ -4260,6 +4263,8 @@ async function crashBeginInterview(rec){
   const C = S.crash || (S.crash = {i:0, stage:'main', ans:[], mode:'main'});
   // Pixel Meta (si consentement) : pré-entretien COMMENCÉ — aucun contenu (CV, poste, réponses) n'est envoyé
   try { if(window.jwTrack && !C.trkStart){ C.trkStart = true; window.jwTrack('PreEntretienCommence', {content_name:'Pre-entretien gratuit'}, null, true); } } catch(e){}
+  // Phase 0 : compteurs anonymes de coût (aucun contenu envoyé)
+  try { if(window.jwUsage) window.jwUsage.start('pre_entretien'); } catch(e){}
   _g('timer-wrap').style.display = 'none';
   _g('recruiter-center').style.display = 'block';
   _g('r-meta-role').textContent = 'Recruteuse IA · Pré-entretien';
@@ -4452,6 +4457,7 @@ async function crashShowResults(){
   const C = S.crash;
   // Pixel Meta (si consentement) : Lead = pré-entretien TERMINÉ (résultats affichés), une seule fois par essai
   try { if(window.jwTrack && C && C.ans && C.ans.length && !C.trkLead){ C.trkLead = true; window.jwTrack('Lead', {content_name:'Pre-entretien termine', content_category:'essai_gratuit'}); } } catch(e){}
+  try { if(window.jwUsage && C && C.ans && C.ans.length) window.jwUsage.finish('termine'); } catch(e){}
   // Essai gratuit consommé : seulement maintenant qu'il est terminé (au moins une réponse, résultats affichés)
   try { if(C && C.ans && C.ans.length) localStorage.setItem('jw_free_used', '1'); } catch(e){}
   _g('express-results').style.display = 'block';
