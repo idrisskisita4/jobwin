@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Banc d'essai : avis de Manon</title>
+<style>
+:root{
+  --navy:#0d1b35;--blue:#2563eb;--blue-h:#1d4ed8;--blue-l:#eff6ff;
+  --g50:#f8fafc;--g100:#f1f5f9;--g200:#e2e8f0;--g400:#94a3b8;--g500:#64748b;--g700:#334155;--g800:#1e293b;
+  --green:#059669;--green-l:#d1fae5;--amber:#b45309;--amber-l:#fef3c7;--red:#dc2626;--red-l:#fee2e2;
+}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--g800);background:var(--g50)}
+header{background:var(--navy);color:#fff;padding:28px 20px 24px}
+header .in,main{max-width:920px;margin:0 auto}
+h1{font-size:24px;line-height:1.2;margin:0 0 6px}
+header p{margin:0;color:#c7d2fe;max-width:640px}
+main{padding:20px}
+section{background:#fff;border:1px solid var(--g200);border-radius:14px;padding:20px;margin-bottom:16px}
+h2{font-size:17px;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--g200);background:#fff;color:var(--g800);padding:10px 16px;cursor:pointer}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button.primary:hover{background:var(--blue-h)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.note{color:var(--g500);font-size:13px;margin:10px 0 0}
+.confirm{display:none;margin-top:14px;padding:14px;border-radius:10px;background:var(--amber-l);color:#78350f}
+.confirm.on{display:block}
+.confirm p{margin:0 0 10px}
+.bar{height:10px;background:var(--g100);border-radius:99px;overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+#progress{display:none}
+#progress.on{display:block}
+.verdict{border-radius:12px;padding:14px 16px;font-weight:600;margin-bottom:14px}
+.verdict.ok{background:var(--green-l);color:#065f46}
+.verdict.ko{background:var(--red-l);color:#991b1b}
+.verdict.na{background:var(--g100);color:var(--g700)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--g100);vertical-align:top}
+th{font-weight:600;color:var(--g500);font-size:13px}
+td.num{white-space:nowrap}
+.pass{color:var(--green);font-weight:600}
+.fail{color:var(--red);font-weight:600}
+.wait{color:var(--g500)}
+.chip{display:inline-block;border-radius:6px;padding:1px 7px;margin:1px 2px 1px 0;font-size:12.5px;font-weight:600;white-space:nowrap}
+.s-D{background:var(--green-l);color:#065f46}
+.s-P{background:var(--amber-l);color:#78350f}
+.s-ND{background:var(--red-l);color:#991b1b}
+.s-NE{background:var(--g100);color:var(--g500)}
+.s-ERR{background:#fff;color:var(--red);border:1px dashed var(--red)}
+.chip.off{box-shadow:0 0 0 2px var(--navy) inset}
+details{border-top:1px solid var(--g100);padding:10px 0}
+summary{cursor:pointer;font-weight:600}
+.cit{color:var(--g700);font-size:13px}
+.cit.retiree{color:var(--red)}
+.legend{font-size:13px;color:var(--g500);margin:8px 0 0}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Banc d'essai : l'avis de Manon</h1>
+  <p>12 entretiens fictifs, avec une grille de référence écrite avant le test. On vérifie que l'avis reste le même d'un passage à l'autre, et qu'il est juste. Page de test, non référencée, à ne pas mettre en ligne sur le site.</p>
+</div></header>
+<main>
+  <section>
+    <h2>Lancer le test</h2>
+    <div class="row">
+      <button id="b1" class="primary" data-n="1">1 passage (12 analyses)</button>
+      <button id="b5" class="primary" data-n="5">Test complet (5 passages, 60 analyses)</button>
+    </div>
+    <div class="confirm" id="confirm" role="alert">
+      <p id="confirm-txt"></p>
+      <div class="row"><button class="primary" id="go">Confirmer et lancer</button><button id="cancel">Annuler</button></div>
+    </div>
+    <div id="progress">
+      <div class="bar"><i id="bar"></i></div>
+      <div class="row"><span id="ptxt"></span><button id="stop">Arrêter après l'analyse en cours</button></div>
+    </div>
+    <p class="note" id="corpus-info">Chargement du corpus…</p>
+  </section>
+
+  <section id="res" hidden>
+    <h2>Résultats</h2>
+    <div id="verdict" class="verdict na"></div>
+    <div class="scroll"><table id="t-crit"></table></div>
+    <p class="note" id="cout"></p>
+    <div class="row" style="margin-top:12px">
+      <button id="dl-json">Télécharger (JSON)</button>
+      <button id="dl-csv">Télécharger pour Excel (CSV)</button>
+      <button id="clear">Effacer ces résultats</button>
+    </div>
+  </section>
+
+  <section id="res2" hidden>
+    <h2>Entretien par entretien</h2>
+    <div class="scroll"><table id="t-ent"></table></div>
+    <p class="legend"><span class="chip s-D">D</span> Démontré · <span class="chip s-P">P</span> Partiel · <span class="chip s-ND">ND</span> Non démontré · <span class="chip s-NE">NE</span> Non évalué. Un statut encadré est différent de la grille.</p>
+    <div id="details"></div>
+  </section>
+
+  <section>
+    <h2>Revoir des résultats déjà téléchargés</h2>
+    <input type="file" id="import" accept="application/json,.json">
+    <p class="note">Ouvre un fichier JSON téléchargé depuis cette page : les résultats s'affichent sans relancer d'analyse, donc sans dépense.</p>
+  </section>
+</main>
+<script src="/tests/avis/metriques.js"></script>
+<script>
+(function () {
+  'use strict';
+  var M = window.JWMetriques;
+  var ENDPOINT = '/.netlify/functions/avis-manon';
+  var ECART_MS = 3200;           // 20 analyses par minute au plus (limite de la fonction)
+  var COUT_ESTIME = 0.006;       // dollars par analyse, estimation prudente avant de lancer
+  var CLE = 'jw_test_avis_v1';
+  var corpus = null, passages = [], enCours = false, arret = false, nbDemande = 0, debut = 0;
+  var COURT = { 'Démontré': 'D', 'Partiel': 'P', 'Non démontré': 'ND', 'Non évalué': 'NE' };
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, attrs, enfants) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === 'text') n.textContent = attrs[k];
+      else if (k === 'class') n.className = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    });
+    (enfants || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function pct(x) { return x === null ? '—' : (Math.round(x * 1000) / 10).toString().replace('.', ',') + ' %'; }
+  function dollars(x) { return x.toFixed(x < 0.1 ? 3 : 2).replace('.', ',') + ' $'; }
+  function chip(statut, attendu) {
+    var c = COURT[statut] || 'ERR';
+    return el('span', { 'class': 'chip s-' + c + (attendu && statut !== attendu ? ' off' : ''), title: statut || 'erreur', text: c === 'ERR' ? 'erreur' : c });
+  }
+  function attendre(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function sauver() { try { localStorage.setItem(CLE, JSON.stringify({ date: new Date().toISOString(), passages: passages })); } catch (e) {} }
+
+  // --- Appel de la fonction ---------------------------------------------------
+  function appeler(e) {
+    var essai = 0;
+    function une() {
+      essai++;
+      return fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(M.requete(e)) })
+        .then(function (r) {
+          if (r.status === 429 && essai < 3) {
+            $('ptxt').textContent = 'Limite de requêtes atteinte : pause de 30 secondes…';
+            return attendre(30000).then(une);
+          }
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            if (!r.ok || !d.ok) return { ok: false, erreur: (d.error || ('Erreur ' + r.status)) + (d.detail ? ' (' + d.detail + ')' : '') };
+            return { ok: true, analyse: d.analyse, usage: d.usage || null, modele: d.model || '' };
+          });
+        })
+        .catch(function (err) { return { ok: false, erreur: 'Réseau : ' + (err && err.message || err) }; });
+    }
+    return une();
+  }
+
+  function lancer(nb) {
+    if (enCours || !corpus) return;
+    enCours = true; arret = false; nbDemande = nb; passages = []; debut = Date.now();
+    var plan = M.planifier(corpus, nb);
+    var parId = {}; corpus.entretiens.forEach(function (e) { parId[e.id] = e; });
+    $('b1').disabled = $('b5').disabled = true;
+    $('progress').classList.add('on'); $('stop').disabled = false; $('stop').hidden = false;
+    var i = 0, dernier = 0;
+    function suivant() {
+      if (arret || i >= plan.length) return fin();
+      var item = plan[i];
+      $('ptxt').textContent = 'Analyse ' + (i + 1) + ' sur ' + plan.length + ' : ' + item.id + ', passage ' + item.passage;
+      var delai = Math.max(0, dernier + ECART_MS - Date.now());
+      return attendre(delai).then(function () {
+        dernier = Date.now();
+        return appeler(parId[item.id]);
+      }).then(function (res) {
+        passages.push(Object.assign({ id: item.id, passage: item.passage }, res));
+        i++;
+        $('bar').style.width = Math.round(i / plan.length * 100) + '%';
+        sauver(); afficher();
+        return suivant();
+      });
+    }
+    function fin() {
+      enCours = false;
+      $('b1').disabled = $('b5').disabled = false;
+      $('stop').disabled = true; $('stop').hidden = true;
+      var duree = Math.round((Date.now() - debut) / 1000);
+      $('ptxt').textContent = (arret ? 'Arrêté' : 'Terminé') + ' : ' + passages.length + ' analyses en ' + Math.floor(duree / 60) + ' min ' + (duree % 60) + ' s.';
+      afficher();
+    }
+    suivant();
+  }
+
+  // --- Affichage --------------------------------------------------------------
+  var LIGNES = [
+    ['avis_stables', 'Même avis à chaque passage', function (r) { return r.totaux.avis_stables + ' entretiens sur ' + r.totaux.entretiens_compares; }, 'tous'],
+    ['accord_statuts', 'Statuts identiques d\'un passage à l\'autre', function (r) { return pct(r.taux.accord_statuts); }, '95 % ou plus'],
+    ['citations_verifiees', 'Citations retrouvées mot à mot', function (r) { return pct(r.taux.citations_verifiees) + ' (' + r.totaux.citations_verifiees + ' sur ' + r.totaux.citations_demandees + ')'; }, '100 %'],
+    ['demontres_sans_citation', '« Démontré » sans citation vérifiée', function (r) { return String(r.totaux.demontres_sans_citation); }, '0'],
+    ['justesse_statuts', 'Statuts identiques à la grille', function (r) { return pct(r.taux.justesse_statuts); }, '90 % ou plus'],
+    ['erreurs_graves', 'Erreurs graves (Démontré ↔ Non démontré)', function (r) { return String(r.totaux.erreurs_graves); }, '0'],
+    ['non_evalues_respectes', 'Sujets non abordés laissés « Non évalué »', function (r) { var n = r.totaux.ne_vers_non_demontre; return pct(r.taux.non_evalues_respectes) + (n ? ' (' + n + (n > 1 ? ' notés' : ' noté') + ' « Non démontré »)' : ''); }, '100 %']
+  ];
+
+  function afficher() {
+    if (!corpus) return;
+    var r = M.calculer(corpus, passages);
+    var a = passages.length > 0;
+    $('res').hidden = $('res2').hidden = !a;
+    if (!a) return;
+
+    var v = $('verdict');
+    if (r.totaux.analyses_reussies === 0) { v.className = 'verdict ko'; v.textContent = 'Aucune analyse réussie : regarde les erreurs plus bas.'; }
+    else if (r.reussi === true) { v.className = 'verdict ok'; v.textContent = 'Tous les seuils sont atteints.'; }
+    else if (r.reussi === false) { v.className = 'verdict ko'; v.textContent = 'Au moins un seuil n\'est pas atteint : voir le tableau.'; }
+    else { v.className = 'verdict na'; v.textContent = 'Pas encore assez de données pour conclure (la stabilité demande au moins 2 passages).'; }
+
+    var t = $('t-crit'); t.textContent = '';
+    t.appendChild(el('tr', null, [el('th', { text: 'Contrôle' }), el('th', { text: 'Résultat' }), el('th', { text: 'Objectif' }), el('th', { text: '' })]));
+    LIGNES.forEach(function (l) {
+      var ok = r.verdicts[l[0]];
+      t.appendChild(el('tr', null, [el('td', { text: l[1] }), el('td', { 'class': 'num', text: l[2](r) }), el('td', { 'class': 'num', text: l[3] }),
+        el('td', { 'class': ok === true ? 'pass' : ok === false ? 'fail' : 'wait', text: ok === true ? 'Atteint' : ok === false ? 'Non atteint' : 'À mesurer' })]));
+    });
+    t.appendChild(el('tr', null, [el('td', { text: 'Avis identique à la grille (indicatif)' }), el('td', { 'class': 'num', text: pct(r.taux.justesse_avis) }), el('td', { text: '' }), el('td', { text: '' })]));
+
+    var modeles = {}; passages.forEach(function (p) { if (p.modele) modeles[p.modele] = 1; });
+    $('cout').textContent = r.totaux.analyses_reussies + ' analyses réussies, ' + r.totaux.analyses_echouees + ' en échec. '
+      + 'Coût estimé d\'après les jetons utilisés : ' + dollars(r.totaux.cout) + ' (tarif Claude Haiku 4.5). '
+      + (Object.keys(modeles).length ? 'Modèle : ' + Object.keys(modeles).join(', ') + '. ' : '')
+      + 'Citations retirées faute de preuve : ' + (r.totaux.citations_demandees - r.totaux.citations_verifiees) + ', dont ' + r.totaux.retrogrades + ' « Démontré » redescendus à « Partiel ».';
+
+    var te = $('t-ent'); te.textContent = '';
+    te.appendChild(el('tr', null, ['Entretien', 'Avis attendu', 'Avis obtenus', 'Statuts justes', 'Erreurs graves'].map(function (h) { return el('th', { text: h }); })));
+    var det = $('details'); det.textContent = '';
+    r.entretiens.forEach(function (e) {
+      var nbStatuts = e.criteres.reduce(function (s, c) { return s + c.obtenus.length; }, 0);
+      var justes = e.criteres.reduce(function (s, c) { return s + c.justes; }, 0);
+      var graves = e.criteres.reduce(function (s, c) { return s + c.graves; }, 0);
+      var avisCell = el('td', null, e.avis_obtenus.length ? e.avis_obtenus.map(function (x) {
+        return el('span', { 'class': 'chip ' + (x === e.avis_attendu ? 's-D' : 's-ND'), text: x });
+      }) : [el('span', { 'class': 'wait', text: '—' })]);
+      if (e.echecs) avisCell.appendChild(el('span', { 'class': 'chip s-ERR', text: e.echecs + ' échec' + (e.echecs > 1 ? 's' : '') }));
+      te.appendChild(el('tr', null, [el('td', null, [el('strong', { text: e.id }), ' ' + e.cas]), el('td', { text: e.avis_attendu }), avisCell,
+        el('td', { 'class': 'num', text: nbStatuts ? justes + ' sur ' + nbStatuts : '—' }),
+        el('td', { 'class': 'num ' + (graves ? 'fail' : ''), text: nbStatuts ? String(graves) : '—' })]));
+
+      // Détail : statuts par passage, citations et phrase du premier passage réussi, erreurs.
+      var runs = passages.filter(function (p) { return p.id === e.id; });
+      var premier = runs.filter(function (p) { return p.ok; })[0];
+      var tab = el('table');
+      tab.appendChild(el('tr', null, [el('th', { text: 'Critère' }), el('th', { text: 'Attendu' }), el('th', { text: 'Obtenu (par passage)' }), el('th', { text: 'Citation (1er passage réussi)' })]));
+      e.criteres.forEach(function (c, i) {
+        var pc = premier && premier.analyse.criteres[i];
+        var cit = pc ? (pc.citation ? el('span', { 'class': 'cit', text: '« ' + pc.citation + ' »' }) : el('span', { 'class': 'cit' + (pc.statut !== 'Non évalué' ? ' retiree' : ''), text: pc.statut !== 'Non évalué' ? 'citation retirée (introuvable)' : '—' })) : el('span', { text: '—' });
+        tab.appendChild(el('tr', null, [el('td', { text: c.nom }), el('td', null, [chip(c.attendu)]), el('td', null, c.obtenus.map(function (s) { return chip(s, c.attendu); })), el('td', null, [cit])]));
+      });
+      var bloc = el('details', null, [el('summary', { text: e.id + ' · ' + e.poste }), el('div', { 'class': 'scroll' }, [tab])]);
+      if (premier && premier.analyse.phrase) bloc.appendChild(el('p', { 'class': 'cit', text: 'Phrase de Manon : « ' + premier.analyse.phrase + ' »' }));
+      if (premier && premier.analyse.reserves && premier.analyse.reserves.length) {
+        bloc.appendChild(el('p', { 'class': 'cit', text: 'Réserves : ' + premier.analyse.reserves.map(function (x) { return x.nom; }).join(' ; ') }));
+      }
+      runs.filter(function (p) { return !p.ok; }).forEach(function (p) {
+        bloc.appendChild(el('p', { 'class': 'cit retiree', text: 'Passage ' + p.passage + ' en échec : ' + p.erreur }));
+      });
+      det.appendChild(bloc);
+    });
+  }
+
+  function telecharger(nom, contenu, type) {
+    var url = URL.createObjectURL(new Blob([contenu], { type: type }));
+    var a = el('a', { href: url, download: nom }); document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+  function horodatage() { return new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-'); }
+
+  // --- Boutons ----------------------------------------------------------------
+  var choix = 0;
+  [$('b1'), $('b5')].forEach(function (b) {
+    b.addEventListener('click', function () {
+      choix = Number(b.getAttribute('data-n'));
+      var n = choix * (corpus ? corpus.entretiens.length : 12);
+      $('confirm-txt').textContent = n + ' analyses par l\'IA, environ ' + dollars(n * COUT_ESTIME) + ' de crédits (moins de 1 $ dans tous les cas). Durée : '
+        + (choix === 1 ? 'environ 2 minutes.' : 'environ 8 à 10 minutes, laisse la page ouverte.');
+      $('confirm').classList.add('on'); $('go').focus();
+    });
+  });
+  $('cancel').addEventListener('click', function () { $('confirm').classList.remove('on'); });
+  $('go').addEventListener('click', function () { $('confirm').classList.remove('on'); lancer(choix); });
+  $('stop').addEventListener('click', function () { arret = true; $('stop').disabled = true; $('ptxt').textContent += ' · arrêt demandé'; });
+  $('dl-json').addEventListener('click', function () {
+    var r = M.calculer(corpus, passages);
+    telecharger('test-avis-' + horodatage() + '.json', JSON.stringify({ date: new Date().toISOString(), corpus_version: corpus.version, passages: passages, resultats: { taux: r.taux, totaux: r.totaux, verdicts: r.verdicts, reussi: r.reussi, seuils: r.seuils } }, null, 2), 'application/json');
+  });
+  $('dl-csv').addEventListener('click', function () { telecharger('test-avis-' + horodatage() + '.csv', M.versCsv(corpus, passages), 'text/csv;charset=utf-8'); });
+  $('clear').addEventListener('click', function () {
+    if (enCours) return;
+    passages = []; try { localStorage.removeItem(CLE); } catch (e) {}
+    $('progress').classList.remove('on'); afficher();
+  });
+  $('import').addEventListener('change', function (ev) {
+    var f = ev.target.files && ev.target.files[0]; if (!f || enCours) return;
+    f.text().then(function (txt) {
+      var d = JSON.parse(txt);
+      if (!d || !Array.isArray(d.passages)) throw new Error('fichier sans passages');
+      passages = d.passages; afficher();
+    }).catch(function (err) { $('corpus-info').textContent = 'Fichier illisible : ' + err.message; });
+  });
+
+  // --- Démarrage --------------------------------------------------------------
+  fetch('/tests/avis/corpus.json', { cache: 'no-store' }).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(function (c) {
+    corpus = c;
+    $('corpus-info').textContent = 'Corpus v' + c.version + ' : ' + c.entretiens.length + ' entretiens fictifs, ' + c.entretiens.reduce(function (s, e) { return s + e.criteres.length; }, 0) + ' critères. Une analyse toutes les 3 secondes au plus.';
+    try {
+      var s = JSON.parse(localStorage.getItem(CLE) || 'null');
+      if (s && Array.isArray(s.passages) && s.passages.length) { passages = s.passages; afficher(); }
+    } catch (e) {}
+  }).catch(function (err) {
+    $('corpus-info').textContent = 'Corpus introuvable (' + err.message + ') : cette page ne marche que sur un aperçu de test qui contient le dossier tests/avis.';
+    $('b1').disabled = $('b5').disabled = true;
+  });
+})();
+</script>
+</body>
+</html>
