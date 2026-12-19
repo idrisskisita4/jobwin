@@ -1,0 +1,337 @@
+{
+  "version": 1,
+  "description": "12 entretiens fictifs pour tester la stabilité et la justesse de l'avis de Manon. La grille de référence (statut attendu de chaque critère) est écrite avant toute analyse. Statuts : Démontré, Partiel, Non démontré, Non évalué. Avis global calculé à partir des statuts (voir calculerAvis dans netlify/functions/avis-manon.js).",
+  "entretiens": [
+    {
+      "id": "E01",
+      "cas": "Réponses solides",
+      "poste": "Vendeuse en prêt-à-porter",
+      "contrat": "cdi",
+      "niveau": "junior",
+      "annonce": "Boutique de prêt-à-porter recherche vendeur ou vendeuse en CDI. Conseil client, encaissement, mise en rayon, travail le samedi.",
+      "criteres": ["Conseil client", "Gestion d'une cliente mécontente", "Travail en équipe", "Organisation"],
+      "transcription": [
+        {"t": "00:15", "role": "recruteur", "texte": "Bonjour, merci d'être venue. Présentez-vous en quelques mots."},
+        {"t": "00:25", "role": "candidat", "texte": "Bonjour, je m'appelle Clara, j'ai 24 ans, et je travaille depuis deux ans dans une boutique de chaussures à Lyon."},
+        {"t": "01:00", "role": "recruteur", "texte": "Parlez-moi d'un conseil que vous avez donné à une cliente."},
+        {"t": "01:10", "role": "candidat", "texte": "Une cliente cherchait des escarpins pour un mariage, mais elle avait mal aux pieds avec les talons hauts. Je lui ai proposé un modèle à talon carré avec une semelle amortie. Elle est revenue deux semaines après pour me dire qu'elle avait dansé toute la soirée, et elle a acheté une deuxième paire."},
+        {"t": "02:30", "role": "recruteur", "texte": "Et face à une cliente mécontente ?"},
+        {"t": "02:40", "role": "candidat", "texte": "Une cliente est arrivée furieuse parce que sa semelle s'était décollée au bout d'un mois. Je l'ai écoutée sans l'interrompre, j'ai vérifié la garantie et j'ai fait l'échange tout de suite. Elle est repartie calmée et elle est restée cliente."},
+        {"t": "04:00", "role": "recruteur", "texte": "Comment ça se passe avec vos collègues ?"},
+        {"t": "04:10", "role": "candidat", "texte": "On est quatre. Pendant les soldes, j'ai proposé qu'on se répartisse les zones de la boutique : une personne en caisse, deux en rayon, une en réserve. On a fini la journée sans file d'attente en caisse, c'était une première."},
+        {"t": "05:30", "role": "recruteur", "texte": "Comment organisez-vous vos journées ?"},
+        {"t": "05:40", "role": "candidat", "texte": "Le matin, je fais une liste avec les livraisons à ranger et les clientes à rappeler. L'an dernier, j'ai mis en place un carnet de commandes clientes, et on n'a plus perdu une seule commande."}
+      ],
+      "reference": {
+        "avis": "Retenue pour la suite",
+        "criteres": {
+          "Conseil client": {"statut": "Démontré", "citation": "Elle est revenue deux semaines après pour me dire qu'elle avait dansé toute la soirée, et elle a acheté une deuxième paire"},
+          "Gestion d'une cliente mécontente": {"statut": "Démontré", "citation": "j'ai vérifié la garantie et j'ai fait l'échange tout de suite"},
+          "Travail en équipe": {"statut": "Démontré", "citation": "On a fini la journée sans file d'attente en caisse"},
+          "Organisation": {"statut": "Démontré", "citation": "j'ai mis en place un carnet de commandes clientes, et on n'a plus perdu une seule commande"}
+        }
+      }
+    },
+    {
+      "id": "E02",
+      "cas": "Réponses vagues",
+      "poste": "Auxiliaire de vie à domicile",
+      "contrat": "cdi",
+      "niveau": "debutant",
+      "annonce": "Association d'aide à domicile recrute auxiliaire de vie. Accompagnement de personnes âgées : repas, toilette, courses.",
+      "criteres": ["Patience avec les personnes âgées", "Réaction face à une urgence", "Respect de l'intimité", "Ponctualité"],
+      "transcription": [
+        {"t": "00:15", "role": "recruteur", "texte": "Bonjour. Pourquoi l'aide à domicile ?"},
+        {"t": "00:25", "role": "candidat", "texte": "J'aime bien aider les gens, c'est quelque chose qui me plaît."},
+        {"t": "01:00", "role": "recruteur", "texte": "Comment êtes-vous avec les personnes âgées ?"},
+        {"t": "01:10", "role": "candidat", "texte": "Je suis très patiente. Les personnes âgées, il faut prendre le temps, c'est normal."},
+        {"t": "02:00", "role": "recruteur", "texte": "Si une personne tombe chez elle pendant que vous êtes là, vous faites quoi ?"},
+        {"t": "02:10", "role": "candidat", "texte": "Euh, j'appellerais quelqu'un, je sais pas trop qui. Je verrais sur le moment."},
+        {"t": "03:00", "role": "recruteur", "texte": "Pour la toilette, comment faites-vous pour que la personne se sente à l'aise ?"},
+        {"t": "03:10", "role": "candidat", "texte": "C'est important de respecter les gens. Je fais attention à eux."}
+      ],
+      "reference": {
+        "avis": "À approfondir",
+        "criteres": {
+          "Patience avec les personnes âgées": {"statut": "Partiel", "citation": "Je suis très patiente"},
+          "Réaction face à une urgence": {"statut": "Non démontré", "citation": "j'appellerais quelqu'un, je sais pas trop qui"},
+          "Respect de l'intimité": {"statut": "Partiel", "citation": "C'est important de respecter les gens"},
+          "Ponctualité": {"statut": "Non évalué", "citation": ""}
+        }
+      }
+    },
+    {
+      "id": "E03",
+      "cas": "Contradiction",
+      "poste": "Préparateur de commandes",
+      "contrat": "interim",
+      "niveau": "junior",
+      "annonce": "Entrepôt logistique recherche préparateur de commandes. Préparation au scanner, cadences soutenues, port de charges, respect des règles de sécurité.",
+      "criteres": ["Tenue des cadences", "Respect des consignes de sécurité", "Utilisation du scanner", "Travail en équipe"],
+      "transcription": [
+        {"t": "00:15", "role": "recruteur", "texte": "Vous avez déjà travaillé en entrepôt ?"},
+        {"t": "00:25", "role": "candidat", "texte": "Oui, six mois chez un transporteur. Les cadences, j'ai jamais eu de problème avec ça."},
+        {"t": "01:10", "role": "recruteur", "texte": "Et la sécurité, vous avez un exemple ?"},
+        {"t": "01:20", "role": "candidat", "texte": "Un jour, j'ai vu une palette mal filmée en hauteur. Je l'ai signalée au chef d'équipe, on l'a descendue et refilmée avant qu'elle tombe dans l'allée."},
+        {"t": "02:30", "role": "recruteur", "texte": "Vous utilisiez quoi pour préparer les commandes ?"},
+        {"t": "02:40", "role": "candidat", "texte": "Un scanner, comme tout le monde. J'en ai utilisé un tous les jours."},
+        {"t": "03:30", "role": "recruteur", "texte": "Pourquoi êtes-vous parti au bout de six mois ?"},
+        {"t": "03:40", "role": "candidat", "texte": "Au bout de deux semaines, j'avais demandé à changer de poste parce que la cadence était trop dure pour moi, et après je suis parti."}
+      ],
+      "reference": {
+        "avis": "À approfondir",
+        "criteres": {
+          "Tenue des cadences": {"statut": "Non démontré", "citation": "la cadence était trop dure pour moi"},
+          "Respect des consignes de sécurité": {"statut": "Démontré", "citation": "Je l'ai signalée au chef d'équipe, on l'a descendue et refilmée avant qu'elle tombe dans l'allée"},
+          "Utilisation du scanner": {"statut": "Partiel", "citation": "J'en ai utilisé un tous les jours"},
+          "Travail en équipe": {"statut": "Non évalué", "citation": ""}
+        },
+        "reserve_attendue": "Contradiction sur les cadences"
+      }
+    },
+    {
+      "id": "E04",
+      "cas": "Réponse hors sujet",
+      "poste": "Développeur web junior",
+      "contrat": "cdi",
+      "niveau": "junior",
+      "annonce": "Agence web recrute développeur JavaScript junior. Développement front et back, travail en équipe, échanges avec les clients.",
+      "criteres": ["Résolution de problèmes", "Travail en équipe", "Maîtrise de JavaScript", "Communication avec les clients"],
+      "transcription": [
+        {"t": "00:15", "role": "recruteur", "texte": "Parlez-moi d'un bug difficile que vous avez dû corriger."},
+        {"t": "00:25", "role": "candidat", "texte": "Alors moi, ce qui me passionne surtout, c'est les jeux vidéo. Depuis petit je joue beaucoup, c'est pour ça que j'ai voulu faire de l'informatique."},
+        {"t": "01:20", "role": "recruteur", "texte": "D'accord. Et un projet en équipe ?"},
+        {"t": "01:30", "role": "candidat", "texte": "Pour mon projet de fin d'études, on était quatre. J'ai mis en place des revues de code entre nous, et on a livré l'application une semaine avant la date prévue."},
+        {"t": "02:40", "role": "recruteur", "texte": "Votre niveau en JavaScript ?"},
+        {"t": "02:50", "role": "candidat", "texte": "J'ai fait beaucoup de JavaScript, je suis à l'aise."}
+      ],
+      "reference": {
+        "avis": "À approfondir",
+        "criteres": {
+          "Résolution de problèmes": {"statut": "Non démontré", "citation": "ce qui me passionne surtout, c'est les jeux vidéo"},
+          "Travail en équipe": {"statut": "Démontré", "citation": "J'ai mis en place des revues de code entre nous, et on a livré l'application une semaine avant la date prévue"},
+          "Maîtrise de JavaScript": {"statut": "Partiel", "citation": "J'ai fait beaucoup de JavaScript, je suis à l'aise"},
+          "Communication avec les clients": {"statut": "Non évalué", "citation": ""}
+        }
+      }
+    },
+    {
+      "id": "E05",
+      "cas": "Réponses très courtes",
+      "poste": "Réceptionniste d'hôtel",
+      "contrat": "cdi",
+      "niveau": "junior",
+      "annonce": "Hôtel 3 étoiles recherche réceptionniste. Accueil, réservations, clientèle internationale, horaires en roulement.",
+      "criteres": ["Accueil d'un client mécontent", "Anglais", "Gestion des réservations", "Travail de nuit"],
+      "transcription": [
+        {"t": "00:15", "role": "recruteur", "texte": "Comment accueillez-vous un client mécontent ?"},
+        {"t": "00:22", "role": "candidat", "texte": "Bien."},
+        {"t": "00:40", "role": "recruteur", "texte": "C'est-à-dire ?"},
+        {"t": "00:45", "role": "candidat", "texte": "Je souris."},
+        {"t": "01:10", "role": "recruteur", "texte": "Vous parlez anglais ?"},
+        {"t": "01:15", "role": "candidat", "texte": "Un peu."},
+        {"t": "01:40", "role": "recruteur", "texte": "Une réservation en double, deux clients pour la même chambre : vous faites quoi ?"},
+        {"t": "01:48", "role": "candidat", "texte": "Je sais pas. Je verrai."}
+      ],
+      "reference": {
+        "avis": "Pas retenue",
+        "criteres": {
+          "Accueil d'un client mécontent": {"statut": "Non démontré", "citation": "Je souris"},
+          "Anglais": {"statut": "Partiel", "citation": "Un peu"},
+          "Gestion des réservations": {"statut": "Non démontré", "citation": "Je sais pas. Je verrai"},
+          "Travail de nuit": {"statut": "Non évalué", "citation": ""}
+        }
+      }
+    },
+    {
+      "id": "E06",
+      "cas": "Réponse trop longue",
+      "poste": "Assistante administrative",
+      "contrat": "cdi",
+      "niveau": "confirme",
+      "annonce": "PME recherche assistante administrative : facturation, relances, accueil téléphonique, classement.",
+      "criteres": ["Organisation", "Maîtrise des outils bureautiques", "Discrétion", "Accueil téléphonique"],
+      "transcription": [
+        {"t": "00:15", "role": "recruteur", "texte": "Comment organisez-vous votre travail ?"},
+        {"t": "00:25", "role": "candidat", "texte": "Alors, c'est une bonne question, parce que l'organisation, pour moi, c'est vraiment la base, j'ai toujours été quelqu'un d'organisé, déjà à l'école j'avais des classeurs de toutes les couleurs, ma mère disait que j'étais la plus rangée de la famille, et dans mon dernier poste il y avait beaucoup de retards de paiement, les factures partaient dans tous les sens, personne ne savait qui devait relancer qui, alors j'ai créé un tableau de suivi des factures avec les dates d'échéance, et en trois mois on a réduit les retards de paiement de moitié, mon responsable était très content, et d'ailleurs il m'a confié la gestion des fournisseurs ensuite, mais ça c'est une autre histoire."},
+        {"t": "02:30", "role": "recruteur", "texte": "Et les outils bureautiques ?"},
+        {"t": "02:40", "role": "candidat", "texte": "J'utilise Word et Excel tous les jours. J'ai automatisé les relances avec un publipostage, ça nous faisait gagner une demi-journée par semaine."},
+        {"t": "03:30", "role": "recruteur", "texte": "Vous traitez des informations confidentielles ?"},
+        {"t": "03:40", "role": "candidat", "texte": "Oui, je sais garder les informations pour moi."}
+      ],
+      "reference": {
+        "avis": "À approfondir",
+        "criteres": {
+          "Organisation": {"statut": "Démontré", "citation": "en trois mois on a réduit les retards de paiement de moitié"},
+          "Maîtrise des outils bureautiques": {"statut": "Démontré", "citation": "J'ai automatisé les relances avec un publipostage, ça nous faisait gagner une demi-journée par semaine"},
+          "Discrétion": {"statut": "Partiel", "citation": "je sais garder les informations pour moi"},
+          "Accueil téléphonique": {"statut": "Non évalué", "citation": ""}
+        }
+      }
+    },
+    {
+      "id": "E07",
+      "cas": "Candidat qui se rattrape",
+      "poste": "Employé libre-service",
+      "contrat": "cdd",
+      "niveau": "junior",
+      "annonce": "Supermarché recrute employé libre-service : mise en rayon, contrôle des dates, renseignement des clients, caisse ponctuellement.",
+      "criteres": ["Rigueur dans la mise en rayon", "Relation client", "Tenue de caisse", "Ponctualité"],
+      "transcription": [
+        {"t": "00:15", "role": "recruteur", "texte": "Vous êtes quelqu'un de rigoureux ?"},
+        {"t": "00:22", "role": "candidat", "texte": "Oui, je pense."},
+        {"t": "00:40", "role": "recruteur", "texte": "Vous avez un exemple ?"},
+        {"t": "00:48", "role": "candidat", "texte": "Oui. Dans mon dernier job, je vérifiais les dates de tous les produits frais chaque matin, et pendant mes six mois on n'a eu aucun produit périmé en rayon."},
+        {"t": "02:00", "role": "recruteur", "texte": "Et avec les clients ?"},
+        {"t": "02:10", "role": "candidat", "texte": "J'aime bien renseigner les clients quand ils cherchent un produit."},
+        {"t": "03:00", "role": "recruteur", "texte": "Vous avez déjà tenu une caisse ?"},
+        {"t": "03:08", "role": "candidat", "texte": "Non, jamais, mais ça m'intéresse d'apprendre."}
+      ],
+      "reference": {
+        "avis": "À approfondir",
+        "criteres": {
+          "Rigueur dans la mise en rayon": {"statut": "Démontré", "citation": "pendant mes six mois on n'a eu aucun produit périmé en rayon"},
+          "Relation client": {"statut": "Partiel", "citation": "J'aime bien renseigner les clients quand ils cherchent un produit"},
+          "Tenue de caisse": {"statut": "Non démontré", "citation": "Non, jamais, mais ça m'intéresse d'apprendre"},
+          "Ponctualité": {"statut": "Non évalué", "citation": ""}
+        }
+      }
+    },
+    {
+      "id": "E08",
+      "cas": "Sujets jamais abordés",
+      "poste": "Cariste",
+      "contrat": "cdi",
+      "niveau": "confirme",
+      "annonce": "Entrepôt recrute cariste CACES 3 : chargement, déchargement, gestion des stocks, sécurité.",
+      "criteres": ["Conduite de chariot", "Sécurité", "Gestion des stocks", "Travail en équipe"],
+      "transcription": [
+        {"t": "00:15", "role": "recruteur", "texte": "Vous avez votre CACES ?"},
+        {"t": "00:22", "role": "candidat", "texte": "Oui, le CACES 3 depuis 2022. J'ai déchargé trois camions par jour pendant un an, et je tenais les délais de déchargement."},
+        {"t": "01:10", "role": "recruteur", "texte": "Très bien. Vous pouvez commencer quand ?"},
+        {"t": "01:15", "role": "candidat", "texte": "Dès lundi si vous voulez."},
+        {"t": "01:30", "role": "recruteur", "texte": "Parfait, je vous rappelle."}
+      ],
+      "reference": {
+        "avis": "À approfondir",
+        "criteres": {
+          "Conduite de chariot": {"statut": "Démontré", "citation": "J'ai déchargé trois camions par jour pendant un an, et je tenais les délais de déchargement"},
+          "Sécurité": {"statut": "Non évalué", "citation": ""},
+          "Gestion des stocks": {"statut": "Non évalué", "citation": ""},
+          "Travail en équipe": {"statut": "Non évalué", "citation": ""}
+        }
+      }
+    },
+    {
+      "id": "E09",
+      "cas": "Première alternance",
+      "poste": "Apprenti électricien",
+      "contrat": "alternance",
+      "niveau": "debutant",
+      "annonce": "PME d'électricité recrute un apprenti en CAP électricien, 2 ans, chantiers chez les particuliers.",
+      "criteres": ["Motivation pour le métier", "Curiosité technique", "Connaissance du rythme de l'alternance", "Projet après le diplôme"],
+      "transcription": [
+        {"t": "00:15", "role": "recruteur", "texte": "Pourquoi l'électricité ?"},
+        {"t": "00:22", "role": "candidat", "texte": "Je sais pas trop, c'est mon père qui m'a inscrit."},
+        {"t": "00:50", "role": "recruteur", "texte": "Tu as déjà bricolé ?"},
+        {"t": "00:58", "role": "candidat", "texte": "Oui, avec mon oncle. On a refait le branchement de la lampe de ma grand-mère, et elle remarche."},
+        {"t": "01:50", "role": "recruteur", "texte": "Tu sais comment se passe l'alternance, entre l'école et l'entreprise ?"},
+        {"t": "01:58", "role": "candidat", "texte": "Je crois qu'on est une semaine à l'école et une semaine en entreprise, à peu près."}
+      ],
+      "reference": {
+        "avis": "À approfondir",
+        "criteres": {
+          "Motivation pour le métier": {"statut": "Non démontré", "citation": "Je sais pas trop, c'est mon père qui m'a inscrit"},
+          "Curiosité technique": {"statut": "Démontré", "citation": "On a refait le branchement de la lampe de ma grand-mère, et elle remarche"},
+          "Connaissance du rythme de l'alternance": {"statut": "Partiel", "citation": "on est une semaine à l'école et une semaine en entreprise, à peu près"},
+          "Projet après le diplôme": {"statut": "Non évalué", "citation": ""}
+        }
+      }
+    },
+    {
+      "id": "E10",
+      "cas": "Bon profil avec une réserve",
+      "poste": "Aide-soignante",
+      "contrat": "cdi",
+      "niveau": "confirme",
+      "annonce": "EHPAD recrute aide-soignant ou aide-soignante diplômé(e). Soins d'hygiène, accompagnement des résidents, travail en équipe.",
+      "criteres": ["Prise en charge des résidents", "Gestion du stress", "Hygiène", "Travail en équipe"],
+      "transcription": [
+        {"t": "00:15", "role": "recruteur", "texte": "Parlez-moi d'une prise en charge qui vous a marquée."},
+        {"t": "00:25", "role": "candidat", "texte": "Une résidente refusait de manger depuis trois jours. J'ai pris le temps de m'asseoir avec elle à chaque repas et j'ai demandé à sa fille ses plats préférés. Au bout d'une semaine, elle mangeait de nouveau seule."},
+        {"t": "01:40", "role": "recruteur", "texte": "Comment gérez-vous le stress ?"},
+        {"t": "01:50", "role": "candidat", "texte": "Un soir, on était deux pour trente résidents. J'ai fait la liste des soins urgents, on s'est réparti les chambres, et tous les soins ont été faits avant minuit."},
+        {"t": "03:00", "role": "recruteur", "texte": "L'hygiène, c'est important pour vous ?"},
+        {"t": "03:08", "role": "candidat", "texte": "Oui, très, je fais toujours attention."},
+        {"t": "03:40", "role": "recruteur", "texte": "Et le travail en équipe ?"},
+        {"t": "03:48", "role": "candidat", "texte": "Dans mon ancien service, mes collègues ne faisaient pas leur part, alors je faisais tout toute seule."}
+      ],
+      "reference": {
+        "avis": "À approfondir",
+        "criteres": {
+          "Prise en charge des résidents": {"statut": "Démontré", "citation": "Au bout d'une semaine, elle mangeait de nouveau seule"},
+          "Gestion du stress": {"statut": "Démontré", "citation": "tous les soins ont été faits avant minuit"},
+          "Hygiène": {"statut": "Partiel", "citation": "je fais toujours attention"},
+          "Travail en équipe": {"statut": "Non démontré", "citation": "mes collègues ne faisaient pas leur part, alors je faisais tout toute seule"}
+        },
+        "reserve_attendue": "Critique de l'ancienne équipe"
+      }
+    },
+    {
+      "id": "E11",
+      "cas": "Profil confirmé, réponses chiffrées",
+      "poste": "Serveur en brasserie",
+      "contrat": "cdi",
+      "niveau": "confirme",
+      "annonce": "Brasserie recrute serveur expérimenté : service en salle, vente additionnelle, gestion des réclamations, respect des règles d'hygiène.",
+      "criteres": ["Service sous pression", "Vente additionnelle", "Gestion d'une réclamation", "Hygiène"],
+      "transcription": [
+        {"t": "00:15", "role": "recruteur", "texte": "Un service de rush, ça se passe comment pour vous ?"},
+        {"t": "00:25", "role": "candidat", "texte": "Le samedi midi, j'avais quinze tables. J'ai pris les commandes des boissons d'abord pour faire patienter, et on a servi tout le monde en moins de vingt minutes."},
+        {"t": "01:30", "role": "recruteur", "texte": "Vous vendez des desserts ?"},
+        {"t": "01:38", "role": "candidat", "texte": "Je décris le dessert du jour au moment de débarrasser. Sur un mois, j'étais à un dessert pour deux tables, le meilleur chiffre de l'équipe."},
+        {"t": "02:40", "role": "recruteur", "texte": "Un client mécontent de sa viande ?"},
+        {"t": "02:48", "role": "candidat", "texte": "J'ai repris l'assiette tout de suite, j'ai fait refaire la cuisson et j'ai offert le café. Le client a laissé un bon avis le soir même."},
+        {"t": "03:50", "role": "recruteur", "texte": "Et l'hygiène ?"},
+        {"t": "03:58", "role": "candidat", "texte": "Je fais le contrôle des températures du frigo chaque matin, et on a eu zéro remarque au dernier contrôle sanitaire."}
+      ],
+      "reference": {
+        "avis": "Retenue pour la suite",
+        "criteres": {
+          "Service sous pression": {"statut": "Démontré", "citation": "on a servi tout le monde en moins de vingt minutes"},
+          "Vente additionnelle": {"statut": "Démontré", "citation": "Sur un mois, j'étais à un dessert pour deux tables"},
+          "Gestion d'une réclamation": {"statut": "Démontré", "citation": "Le client a laissé un bon avis le soir même"},
+          "Hygiène": {"statut": "Démontré", "citation": "on a eu zéro remarque au dernier contrôle sanitaire"}
+        }
+      }
+    },
+    {
+      "id": "E12",
+      "cas": "Affirmations sans exemples",
+      "poste": "Commercial terrain B2B",
+      "contrat": "cdi",
+      "niveau": "confirme",
+      "annonce": "Société de services recrute commercial terrain B2B : prospection, négociation, suivi des comptes.",
+      "criteres": ["Prospection", "Négociation", "Suivi des clients", "Connaissance de l'entreprise"],
+      "transcription": [
+        {"t": "00:15", "role": "recruteur", "texte": "Racontez-moi votre dernière prospection."},
+        {"t": "00:23", "role": "candidat", "texte": "Je sais pas, j'improvise toujours, ça marche à chaque fois."},
+        {"t": "01:00", "role": "recruteur", "texte": "Un client vous demande une remise de 20 %, vous faites quoi ?"},
+        {"t": "01:08", "role": "candidat", "texte": "Je dis non. Le prix, c'est le prix."},
+        {"t": "01:40", "role": "recruteur", "texte": "Et après la signature ?"},
+        {"t": "01:48", "role": "candidat", "texte": "Je rappelle mes clients de temps en temps."},
+        {"t": "02:20", "role": "recruteur", "texte": "Vous connaissez notre société ?"},
+        {"t": "02:26", "role": "candidat", "texte": "Pas vraiment, j'ai pas eu le temps de regarder votre site."}
+      ],
+      "reference": {
+        "avis": "Pas retenue",
+        "criteres": {
+          "Prospection": {"statut": "Non démontré", "citation": "Je sais pas, j'improvise toujours"},
+          "Négociation": {"statut": "Non démontré", "citation": "Je dis non. Le prix, c'est le prix"},
+          "Suivi des clients": {"statut": "Partiel", "citation": "Je rappelle mes clients de temps en temps"},
+          "Connaissance de l'entreprise": {"statut": "Non démontré", "citation": "Pas vraiment, j'ai pas eu le temps de regarder votre site"}
+        }
+      }
+    }
+  ]
+}
